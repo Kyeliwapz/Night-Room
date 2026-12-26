@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Steam Room</title>
+<meta name="claude:search" content="An angled 3D one-room game sim house at night with three walking characters, a sitting cat and dog who run to their desks when you click a PC. Click each PC to see a gaming account, social media links, a cozy music player, or play a small arcade shooter. A folder on a table opens a portfolio. Uses editable links.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;height:100%;display:flex;align-items:center;justify-content:center;background:#0d1424;color:#eef2fa;font:15px/1.5 system-ui,sans-serif}
+#stage{position:relative;width:min(100%,900px,133vh);aspect-ratio:4/3;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-100%);border:0;border-radius:20px;padding:4px 12px;background:#c9ced8e8;color:#111a2b;font:600 clamp(11px,2.4vw,14px) system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.tag.on,.tag:focus-visible{background:#ffc45c}
+#panel{max-height:75vh;overflow:auto;width:min(360px,90vw);background:#1b2740;color:#eef2fa;border:2px solid #ffc45c;border-radius:16px;padding:18px 20px}
+#panel::backdrop{background:#050914aa}
+#panel button{margin-top:12px;width:100%;border:0;border-radius:10px;padding:10px;background:#ffc45c;color:#111a2b;font:600 15px system-ui,sans-serif;cursor:pointer}
+h2{margin:0 0 6px;font-size:1.15rem}
+ul{margin:0;padding:0;list-style:none}
+li{padding:8px 0;border-top:1px solid #ffffff22}
+@media (max-width:600px){
+ .tag{padding:2px 8px}
+}
+.tag{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 13px;background:#172238f2;color:#eef2fa;border:1px solid #ffffff33;box-shadow:0 4px 14px #0008;transition:background .15s,border-color .15s}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:8px;background:#ffffff55}
+.tag:hover{border-color:#ffc45c}
+.tag.on{background:#ffc45c;color:#111a2b;border-color:#ffc45c}
+.tag:focus-visible,#panel button:focus-visible,#panel a:focus-visible{outline:3px solid #6fe8ff;outline-offset:2px}
+@media (max-width:600px){.tag{min-height:30px;padding:3px 9px;gap:5px}}
+#panel{width:min(380px,92vw);padding:22px;border:1px solid #ffc45c80;box-shadow:0 24px 60px #000a}
+#panel[open]{animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){#panel[open]{animation:none}}
+#panel h2{margin:0 0 14px;font-size:1.3rem}
+#panel li{padding:4px 0;border:0;color:#aab6cf}
+#panel li a{display:flex;align-items:center;min-height:46px}
+#panel>button{min-height:46px;margin-top:14px}
+body{flex-direction:column;gap:6px;background:radial-gradient(ellipse at 50% 45%,#27325a 0%,#121a31 48%,#090e1b 100%)}
+#stage{width:min(100%,1200px,calc((100vh - 48px)*4/3));flex:none}
+#hint{margin:0;padding:0 12px;color:#aab6cf;font-size:13px;text-align:center}
+#panel li a{justify-content:center;gap:10px;padding:10px;border:1px solid #ffc45c66;border-radius:10px;background:#243352;color:#ffc45c;font-weight:600;text-decoration:none;transition:background .15s}
+#panel li a:hover{background:#31436a}
+/* cyberpunk popups */
+#panel{background:repeating-linear-gradient(0deg,#00f0ff0a 0 1px,transparent 1px 4px),linear-gradient(160deg,#1a0b33,#070b1c 65%);border:2px solid #00f0ff;border-radius:4px;box-shadow:0 0 18px #00f0ff99,0 0 46px #ff2fd066,inset 0 0 24px #ff2fd026;font-family:ui-monospace,Consolas,monospace}
+#panel::backdrop{background:#07021acc}
+#panel h2{color:#fff;text-transform:uppercase;letter-spacing:.08em;text-shadow:2px 0 #ff2fd0,-2px 0 #00f0ff;padding-bottom:10px;border-bottom:2px solid #ff2fd0}
+#panel li a{border:0;border-left:4px solid #ff2fd0;border-radius:0;background:#00f0ff17;color:#00f0ff;text-transform:uppercase;letter-spacing:.06em;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#panel li a span{text-transform:none;letter-spacing:0}
+#panel li a:hover,#panel li a:focus-visible{background:#ff2fd040;border-left-color:#00f0ff}
+#panel li a:focus-visible{outline-offset:-4px}
+#panel button{border-radius:0;background:#ff2fd0;color:#12021f;font-family:inherit;text-transform:uppercase;letter-spacing:.12em;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+#panel button:hover{background:#00f0ff}
+#panel button:focus-visible{outline-offset:-5px;outline-color:#fff}
+#panel input{accent-color:#00f0ff!important}
+/* cyberpunk hover and click colors */
+.tag:hover{background:#00f0ff;color:#0b0820;border-color:#00f0ff;box-shadow:0 0 12px #00f0ff,0 0 26px #00f0ff80}
+.tag.on,.tag:active{background:#ff2fd0;color:#fff;border-color:#ff2fd0;box-shadow:0 0 12px #ff2fd0,0 0 26px #ff2fd080}
+/* smooth popup open and close */
+#panel{opacity:0;transform:translateY(18px) scale(.96);transition:opacity .28s ease,transform .38s cubic-bezier(.2,.9,.25,1),overlay .38s allow-discrete,display .38s allow-discrete}
+#panel[open]{opacity:1;transform:none;animation:none}
+#panel::backdrop{background:#07021a00;transition:background-color .38s ease,overlay .38s allow-discrete,display .38s allow-discrete}
+#panel[open]::backdrop{background:#07021acc}
+@starting-style{#panel[open]{opacity:0;transform:translateY(18px) scale(.96)}#panel[open]::backdrop{background:#07021a00}}
+@media (prefers-reduced-motion:reduce){#panel,#panel::backdrop{transition:none}}
+/* phones */
+body{height:100dvh;overflow:hidden}
+#stage canvas{display:block;-webkit-tap-highlight-color:transparent}
+.tag{touch-action:manipulation}
+@media (orientation:portrait) and (max-width:900px){#stage{width:100%;aspect-ratio:3/4;max-height:calc(100dvh - 72px)}}
+@media (pointer:coarse){.tag{min-height:36px;font-size:12px}#panel button{min-height:46px}}
+.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111a2b;border-radius:14px;padding:4px 12px;font:700 14px system-ui,sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 0 12px #ff2fd0}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<p id="hint">Drag to look around · Pinch to zoom · Tap a speaker for music · Tap the aircon for wind · Tap the lamp on or off · Tap the guitar to strum · Tap the ref to open it · Tap a PC or name tag · Tap the folder for my portfolio · Tap the wall switch for the lights · Tap a pet</p>
+<dialog id="panel"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// EDIT YOUR DATA HERE (these are samples)
+const steamLink = "https://steamcommunity.com/profiles/76561198842629291/";
+// paste each profile link between the quotes
+const socials = [{name:"Facebook", url:"https://www.facebook.com/kyeliwapz"},{name:"Instagram", url:"https://www.instagram.com/_kyeliwapz/"},{name:"TikTok", url:"https://www.tiktok.com/@coffeekyelii"}];
+const link=(label,url)=>url?{label,url}:label+": not added yet";
+const account=[link("Steam profile",steamLink)];
+const portfolioLink="https://kyeliwapz.github.io/Salangsang-Portfolio/";
+const openPortfolio=()=>window.open(portfolioLink,"_blank","noopener");
+
+const people = [
+ {x:-3.6,z:-1.8,shirt:0xe4572e,tag:"Kyeliwapz",title:"My Steam account",rows:account},
+ {x:0.4,z:-1.8,shirt:0xf2a93b,tag:"My socials",title:"My social media",rows:socials.map(s=>link(s.name,s.url))},
+ {x:3.2,z:1,shirt:0x5fae6b,tag:"Music",title:"Cozy music",rows:[]}
+];
+const stage=document.getElementById("stage"),panel=document.getElementById("panel");
+const tags=people.map((p,i)=>{const b=document.createElement("button");b.className="tag";b.textContent=p.tag;b.onclick=()=>select(i);stage.appendChild(b);return b});
+// cozy music, made in the browser (no audio file needed)
+let audio,master,musicTimer,nextTime=0,step=0,playing=false,volume=.42,playBtn;
+const chords=[[62,65,69,72],[55,59,65,69],[60,64,67,71],[57,61,64,67]];
+const hook=[[81,0,79,0,76,0,0,0],[0,0,74,76,0,79,0,0],[76,0,0,74,0,72,0,0],[0,73,0,76,0,0,69,0]];
+const freq=n=>440*Math.pow(2,(n-69)/12);
+let hiss;
+function tone(n,at,len,level,type){
+ const o=audio.createOscillator(),g=audio.createGain();
+ o.type=type;o.frequency.value=freq(n);
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(level,at+.02);
+ g.gain.exponentialRampToValueAtTime(.0001,at+len);
+ o.connect(g);g.connect(master);o.start(at);o.stop(at+len+.05);
+}
+function kick(at){
+ const o=audio.createOscillator(),g=audio.createGain();
+ o.frequency.setValueAtTime(130,at);o.frequency.exponentialRampToValueAtTime(45,at+.14);
+ g.gain.setValueAtTime(.35,at);g.gain.exponentialRampToValueAtTime(.0001,at+.3);
+ o.connect(g);g.connect(master);o.start(at);o.stop(at+.32);
+}
+function noise(at,len,level,hz){
+ if(!hiss){
+  hiss=audio.createBuffer(1,audio.sampleRate/2,audio.sampleRate);
+  const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+ src.buffer=hiss;f.type="bandpass";f.frequency.value=hz;
+ g.gain.setValueAtTime(level,at);g.gain.exponentialRampToValueAtTime(.0001,at+len);
+ src.connect(f);f.connect(g);g.connect(master);src.start(at);src.stop(at+len);
+}
+function schedule(){
+ const half=60/78/2;
+ if(nextTime<audio.currentTime)nextTime=audio.currentTime+.05;
+ while(nextTime<audio.currentTime+1.5){
+  const bar=Math.floor(step/8)%4,beat=step%8,chord=chords[bar];
+  const t=nextTime+(beat%2?half*.18:0); // lazy swing
+  if(beat===0||beat===5)kick(t);
+  if(beat===2||beat===6)noise(t,.18,.12,1800);
+  noise(t,.04,beat%2?.03:.05,6000);
+  if(beat===0||beat===3)chord.forEach((n,i)=>{tone(n,t+i*.015,half*4,.06,"sine");tone(n+12,t+i*.015,half*2,.012,"triangle")});
+  if(beat===0||beat===5)tone(chord[0]-24,t,half*2.5,.17,"sine");
+  if(hook[bar][beat]&&Math.floor(step/32)%2)tone(hook[bar][beat],t,.7,.07,"triangle");
+  nextTime+=half;step++;
+ }
+}
+function label(){if(playBtn)playBtn.textContent=playing?"Pause music":"Play music"}
+function startMusic(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ if(!audio){
+  audio=new AC();
+  master=audio.createGain();master.gain.value=volume;
+  const soft=audio.createBiquadFilter();soft.type="lowpass";soft.frequency.value=3200;
+  master.connect(soft);soft.connect(audio.destination);
+ }
+ audio.resume();
+ if(!playing){playing=true;schedule();musicTimer=setInterval(schedule,250)}
+ label();
+}
+function stopMusic(){playing=false;clearInterval(musicTimer);audio?.suspend();label()}
+function addMusic(){
+ playBtn=panel.appendChild(document.createElement("button"));
+ playBtn.onclick=()=>playing?stopMusic():startMusic();
+ label();
+ const row=panel.appendChild(document.createElement("label"));
+ row.style.cssText="display:flex;align-items:center;gap:10px;margin-top:14px;color:#aab6cf";
+ row.textContent="Volume";
+ const range=row.appendChild(document.createElement("input"));
+ range.type="range";range.min=0;range.max=100;range.value=volume*100;range.style.cssText="flex:1;accent-color:#ffc45c";
+ range.oninput=()=>{volume=range.value/100;if(master)master.gain.value=volume};
+}
+tags.forEach((t,n)=>t.style.setProperty("--c","#"+people[n].shirt.toString(16).padStart(6,"0")));
+// Pixel Run: the little arcade game
+const arcadeTag=stage.appendChild(document.createElement("button"));
+arcadeTag.className="tag";arcadeTag.textContent="Arcade";arcadeTag.onclick=()=>openGame();
+function openGame(){
+ clearTimeout(timer);active=-1;pending=-1;tags.forEach(t=>t.classList.remove("on"));
+ panel.innerHTML="";
+ panel.appendChild(document.createElement("h2")).textContent="Pixel Run";
+ const c=panel.appendChild(document.createElement("canvas"));
+ c.width=320;c.height=400;c.tabIndex=0;c.setAttribute("aria-label","Pixel Run game");
+ c.style.cssText="display:block;margin:0 auto;height:min(360px,42vh);aspect-ratio:4/5;max-width:100%;touch-action:none;border:2px solid #00f0ff;cursor:crosshair";
+ const help=panel.appendChild(document.createElement("p"));
+ help.textContent="Move with your finger, mouse or arrow keys. Your ship fires by itself. Tap or press Space to start.";
+ help.style.cssText="margin:10px 0 0;font-size:12px;color:#aab6cf";
+ const x=panel.appendChild(document.createElement("button"));
+ x.textContent="Close";x.onclick=()=>panel.close();
+ if(!panel.open)panel.showModal();
+ c.focus();
+ const k=c.getContext("2d"),keys={};
+ let best=0;try{best=+localStorage.getItem("pixelRunBest")||0}catch(e){}
+ let state="ready",ship=160,shots=[],foes=[],score=0,lives=3,cool=0,spawn=0,prev=0;
+ const start=()=>{if(state==="play")return;state="play";ship=160;shots=[];foes=[];score=0;lives=3;spawn=0};
+ const move=e=>{const r=c.getBoundingClientRect();ship=Math.max(20,Math.min(300,(e.clientX-r.left)/r.width*320))};
+ c.onpointerdown=e=>{c.focus();start();move(e)};c.onpointermove=move;
+ c.onkeydown=e=>{if(["ArrowLeft","ArrowRight"," "].includes(e.key)){e.preventDefault();keys[e.key]=true;if(e.key===" ")start()}};
+ c.onkeyup=e=>keys[e.key]=false;
+ const sprite=(rows,cx,cy,color)=>{k.fillStyle=color;rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(v==="1")k.fillRect(cx-r.length*3+i*6,cy+j*6,6,6)}))};
+ const text=(t,y,size,color)=>{k.fillStyle=color;k.font="bold "+size+"px system-ui,sans-serif";k.textAlign="center";k.fillText(t,160,y)};
+ function frame(t){
+  if(!panel.open||!c.isConnected)return;
+  const dt=Math.min((t-(prev||t))/1000,.05);prev=t;
+  if(state==="play"){
+   ship=Math.max(20,Math.min(300,ship+((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*260*dt));
+   if((cool-=dt)<=0){shots.push({x:ship,y:350});cool=.25}
+   if((spawn-=dt)<=0){foes.push({x:24+Math.random()*272,y:-18});spawn=Math.max(.35,1-score*.015)}
+   shots.forEach(b=>b.y-=420*dt);
+   foes.forEach(f=>f.y+=(70+score*2)*dt);
+   foes.forEach(f=>shots.forEach(b=>{if(!f.dead&&!b.dead&&Math.abs(b.x-f.x)<17&&Math.abs(b.y-f.y-9)<14){f.dead=b.dead=true;score++}}));
+   foes.forEach(f=>{if(!f.dead&&(f.y>382||(f.y>345&&Math.abs(f.x-ship)<30))){f.dead=true;lives--}});
+   shots=shots.filter(b=>!b.dead&&b.y>-10);foes=foes.filter(f=>!f.dead);
+   if(lives<=0){state="over";if(score>best){best=score;try{localStorage.setItem("pixelRunBest",best)}catch(e){}}}
+  }
+  k.fillStyle="#0b0820";k.fillRect(0,0,320,400);
+  k.fillStyle="#ffffff66";for(let i=0;i<30;i++)k.fillRect(i*97%320,(i*61+t*.03)%400,2,2);
+  shots.forEach(b=>{k.fillStyle="#fff";k.fillRect(b.x-2,b.y,4,12)});
+  foes.forEach(f=>sprite(["11011","01110","11011"],f.x,f.y,"#ff2fd0"));
+  sprite(["00100","01110","11111","10101"],ship,360,"#00f0ff");
+  k.fillStyle="#fff";k.font="bold 14px system-ui,sans-serif";k.textAlign="left";k.fillText("SCORE "+score,8,18);
+  k.textAlign="right";k.fillText("LIVES "+Math.max(lives,0),312,18);
+  if(state!=="play"){
+   text(state==="over"?"GAME OVER":"PIXEL RUN",170,34,"#00f0ff");
+   text("Best: "+best,202,16,"#fff");
+   text(state==="over"?"Tap to play again":"Tap to start",236,18,"#ffc45c");
+  }
+  requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
+// a click outside the popup closes it
+panel.addEventListener("click",e=>{const r=panel.getBoundingClientRect();if(e.target===panel&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))panel.close()});
+function select(i){
+ if(!people[i].title)return;
+ active=i;
+ tags.forEach((t,n)=>t.classList.toggle("on",n===i));
+ panel.innerHTML="";
+ panel.appendChild(document.createElement("h2")).textContent=people[i].title;
+ const ul=panel.appendChild(document.createElement("ul"));
+ people[i].rows.forEach(r=>{
+  const li=ul.appendChild(document.createElement("li"));
+  if(typeof r==="string"){li.textContent=r;return}
+  const a=li.appendChild(document.createElement("a"));
+  a.textContent=r.label;a.href=r.url;a.target="_blank";a.rel="noopener";
+  if(r.label!=="Steam profile"){
+   const handle=r.url.replace(/\/+$/,"").split("/").pop().replace(/^@/,"");
+   a.style.justifyContent="space-between";a.style.padding="10px 16px";
+   const who=a.appendChild(document.createElement("span"));
+   who.textContent="@"+handle+" ↗";who.style.cssText="font-weight:400;font-size:13px;color:#aab6cf";
+  }
+  if(r.label==="Steam profile"){
+   a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10a5 5 0 015 5l-1 5a2 2 0 01-3.500 1L15 15H9l-2.500 3A2 2 0 013 17l-1-5a5 5 0 015-5zM7 10v4M5 12h4M16 11h.1M18 13h.1"/></svg>');
+  }
+ });
+ if(i===2){startMusic();addMusic()}
+ const x=panel.appendChild(document.createElement("button"));
+ x.textContent="Close";x.onclick=()=>panel.close();
+ pending=i;
+ clearTimeout(timer);
+ if(!window.THREE&&!panel.open)panel.showModal();
+}
+let active=-1,pending=-1,timer;
+panel.onclose=()=>{
+ clearTimeout(timer);
+ timer=setTimeout(()=>{active=-1;tags.forEach(t=>t.classList.remove("on"))},5000);
+};
+
+if(window.THREE){
+const scene=new THREE.Scene();
+const cam=new THREE.OrthographicCamera(-8,8,6.75,-5.25,.1,100);
+cam.position.set(10,12,14);cam.lookAt(0,.4,0);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setClearColor(0x000000,0);
+stage.prepend(ren.domElement);
+scene.add(new THREE.HemisphereLight(0x9a6bff,0x123a5a,.65));
+const sun=new THREE.DirectionalLight(0x8fd8ff,.6);
+sun.position.set(5,12,7);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});
+sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+function add(geo,c,x,y,z,glow,par){
+ const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:c,emissive:glow?c:0}));
+ m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par||scene).add(m);return m;
+}
+const box=(w,h,d,c,x,y,z,g,p)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,g,p);
+const ball=(r,c,x,y,z,g,p)=>add(new THREE.SphereGeometry(r,18,14),c,x,y,z,g,p);
+const cyl=(a,b,h,c,x,y,z,p)=>add(new THREE.CylinderGeometry(a,b,h,16),c,x,y,z,false,p);
+
+// game controller and STEAM drawn on the left gaming screen
+function screenLogo(par){
+ const c=document.createElement("canvas");c.width=340;c.height=200;
+ const k=c.getContext("2d");
+ k.fillStyle="#14203a";k.fillRect(0,0,340,200);
+ k.save();k.translate(98,0);k.scale(6,6);k.strokeStyle="#fff";k.lineWidth=2;k.lineCap=k.lineJoin="round";
+ k.stroke(new Path2D("M7 7h10a5 5 0 015 5l-1 5a2 2 0 01-3.5 1L15 15H9l-2.5 3A2 2 0 013 17l-1-5a5 5 0 015-5zM7 10v4M5 12h4M16 11h.1M18 13h.1"));k.restore();
+ k.fillStyle="#fff";k.font="bold 56px system-ui,sans-serif";k.textAlign="center";k.fillText("STEAM",170,180);
+ const m=add(new THREE.PlaneGeometry(.85,.5),0xffffff,0,0,.062,false,par);
+ m.material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});m.castShadow=false;
+}
+// pictures on the desk monitors
+function screen(par,w,h,x,y,z,draw){
+ const c=document.createElement("canvas");c.width=Math.round(w*500);c.height=Math.round(h*500);
+ const k=c.getContext("2d"),W=c.width,H=c.height;
+ const bg=k.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1a0b33");bg.addColorStop(1,"#070b1c");
+ k.fillStyle=bg;k.fillRect(0,0,W,H);
+ k.strokeStyle="#00f0ff";k.lineWidth=6;k.strokeRect(3,3,W-6,H-6);
+ k.textBaseline="middle";draw(k,W,H);
+ const m=add(new THREE.PlaneGeometry(w,h),0xffffff,x,y,z,false,par);
+ m.material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)});m.castShadow=false;
+}
+// text that shrinks until it fits the given width
+function fit(k,text,x,y,size,max,color,align){
+ k.textAlign=align||"center";k.fillStyle=color;
+ do{k.font="bold "+size+"px system-ui,sans-serif"}while(k.measureText(text).width>max&&--size>10);
+ k.fillText(text,x,y);
+}
+function profileScreen(k,W,H){
+ k.fillStyle="#ff2fd0";k.beginPath();k.arc(W/2,66,30,0,7);k.fill();
+ k.beginPath();k.arc(W/2,150,52,Math.PI,0);k.fill();
+ fit(k,people[0].tag,W/2,172,38,W-40,"#fff");
+}
+function socialScreen(k,W,H){
+ fit(k,"MY SOCIALS",W/2,36,34,W-40,"#fff");
+ socials.forEach((s,i)=>{
+  const y=72+i*52;
+  k.fillStyle="#00f0ff22";k.fillRect(22,y,W-44,44);
+  k.fillStyle="#ff2fd0";k.fillRect(22,y,8,44);
+  fit(k,s.name,46,y+23,30,W-90,"#00f0ff","left");
+ });
+}
+function musicScreen(k,W,H){
+ fit(k,"\u266a COZY MUSIC \u266a",W/2,46,38,W-40,"#fff");
+ [40,75,55,100,70,120,90,60,105,50,80,35].forEach((v,i)=>{
+  k.fillStyle=i%2?"#ff2fd0":"#00f0ff";k.fillRect(46+i*30,H-28-v,20,v);
+ });
+}
+function tvScreen(k,W,H){
+ const y=H*.62;
+ k.fillStyle="#ff2fd0";k.beginPath();k.arc(W/2,y,105,Math.PI,0);k.fill();
+ k.fillStyle="#1a0b33";[18,40,62].forEach(o=>k.fillRect(W/2-110,y-o,220,6));
+ k.strokeStyle="#00f0ff";k.lineWidth=3;k.beginPath();
+ [0,18,48,95].forEach(o=>{k.moveTo(6,y+o);k.lineTo(W-6,y+o)});
+ for(let i=-6;i<=6;i++){k.moveTo(W/2+i*30,y);k.lineTo(W/2+i*95,H-6)}
+ k.stroke();
+ fit(k,people[0].tag.toUpperCase()+" TV",W/2,52,54,W-60,"#fff");
+}
+function arcadeScreen(k,W,H){
+ fit(k,"PIXEL RUN",W/2,36,40,W-30,"#fff");
+ const px=(rows,x,y,c)=>{k.fillStyle=c;rows.forEach((r,j)=>[...r].forEach((v,i)=>{if(v==="1")k.fillRect(x+i*10,y+j*10,10,10)}))};
+ px(["00100","01110","11111","10101"],120,130,"#00f0ff");
+ px(["11011","01110","11011"],50,70,"#ff2fd0");
+ px(["11011","01110","11011"],190,85,"#ff2fd0");
+ k.fillStyle="#fff";k.fillRect(143,100,5,18);
+ fit(k,"PRESS START",W/2,H-32,28,W-30,"#ffc45c");
+}
+// wall posters
+const poster=(top,bottom,color,art)=>(k,W,H)=>{
+ fit(k,top,W/2,70,84,W-60,"#fff");
+ k.save();k.translate(W/2,H/2);k.strokeStyle=k.fillStyle=color;k.lineWidth=14;k.lineCap=k.lineJoin="round";k.shadowColor=color;k.shadowBlur=24;
+ art(k);k.restore();
+ fit(k,bottom,W/2,H-60,48,W-60,color);
+};
+const path=(k,d)=>{k.scale(10,10);k.translate(-12,-12);k.lineWidth=1.6;k.stroke(new Path2D(d))};
+const posters=[
+ poster("GAME","ON","#00f0ff",k=>path(k,"M7 7h10a5 5 0 015 5l-1 5a2 2 0 01-3.5 1L15 15H9l-2.5 3A2 2 0 013 17l-1-5a5 5 0 015-5zM7 10v4M5 12h4M16 11h.1M18 13h.1")),
+ poster("LEVEL","UP","#ff2fd0",k=>path(k,"M12 3l8 8h-5v10H9V11H4z")),
+ poster("GOOD","VIBES","#ffc45c",k=>path(k,"M13 2L5 14h6l-1 8 9-13h-6z")),
+ poster("CHILL","BEATS","#00f0ff",k=>path(k,"M4 15v-3a8 8 0 0116 0v3M4 14h3v6H4zM17 14h3v6h-3z")),
+ poster("STAY","COZY","#ff2fd0",k=>path(k,"M5 10h11v5a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 11h2a2.5 2.5 0 010 5h-2M8 3v4M12 3v4"))];
+function hang(n,x,y,z,turn){
+ screen(null,.9,1.25,x,y,z,posters[n%posters.length]);
+ scene.children[scene.children.length-1].rotation.y=turn;
+}
+// floor planks and walls
+for(let i=0;i<22;i++)box(11,.3,.49,i%2?0x3b2a55:0x332449,0,-.15,-3.75+i*.5);
+box(11.2,3,.2,0x332a5e,0,1.5,-4.1);box(.2,3,11.2,0x2c2452,-5.6,1.5,1.5);
+// windows with night sky and curtains
+function windowAt(x,z,side){
+ const g=new THREE.Group();g.position.set(x,1.9,z);if(side)g.rotation.y=Math.PI/2;scene.add(g);
+ box(1.5,1.2,.06,0xffffff,0,0,0,false,g);box(1.34,1.04,.08,0x1d3566,0,0,.01,true,g);
+ box(.06,1.04,.1,0xffffff,0,0,.02,false,g);box(1.34,.06,.1,0xffffff,0,0,.02,false,g);
+ [-.85,.85].forEach(o=>box(.3,1.5,.14,0x6b1f7d,o,-.05,.08,false,g));
+ box(2.1,.08,.16,0x111420,0,.72,.08,false,g);
+ // stars
+ [[-.5,.36],[-.28,.14],[-.45,-.3],[.22,-.18],[.52,-.36],[.14,.4]].forEach(([sx,sy])=>box(.028,.028,.01,0xffffff,sx,sy,.055,true,g));
+}
+windowAt(-1.6,-3.97);windowAt(1.9,-3.97);windowAt(-5.47,-1.2,true);
+// matching right and front walls
+box(.2,3,11.2,0x2c2452,5.6,1.5,1.5);box(11,3,.2,0x332a5e,0,1.5,7.1);
+windowAt(5.47,1.5);scene.children[scene.children.length-1].rotation.y=-Math.PI/2;
+windowAt(0,6.97);scene.children[scene.children.length-1].rotation.y=Math.PI;
+// posters and clock
+// digital clock showing the viewer's local time
+const clockFace=document.createElement("canvas");clockFace.width=400;clockFace.height=160;
+const clockMap=new THREE.CanvasTexture(clockFace);
+box(1,.42,.06,0x111420,.15,2.4,-3.97);
+const clock=add(new THREE.PlaneGeometry(.94,.376),0xffffff,.15,2.4,-3.935);
+clock.material=new THREE.MeshBasicMaterial({map:clockMap});clock.castShadow=false;
+function tick(){
+ const k=clockFace.getContext("2d"),d=new Date();
+ const time=(d.getHours()%12||12)+(d.getSeconds()%2?" ":":")+String(d.getMinutes()).padStart(2,"0");
+ k.fillStyle="#070b1c";k.fillRect(0,0,400,160);
+ k.strokeStyle="#ff2fd0";k.lineWidth=8;k.strokeRect(4,4,392,152);
+ k.textBaseline="middle";k.fillStyle=k.shadowColor="#00f0ff";k.shadowBlur=16;
+ k.textAlign="right";k.font="bold 104px ui-monospace,Consolas,monospace";k.fillText(time,318,86);
+ k.textAlign="left";k.font="bold 32px ui-monospace,Consolas,monospace";k.fillText(d.getHours()<12?"AM":"PM",332,108);
+ k.shadowBlur=0;clockMap.needsUpdate=true;
+}
+tick();setInterval(tick,1000);
+hang(0,-3.9,1.75,-3.97,0);hang(1,3.8,1.75,-3.97,0);
+hang(2,-5.47,1.75,6.15,Math.PI/2);
+hang(3,5.47,1.9,-2.8,-Math.PI/2);hang(4,5.47,1.9,5.7,-Math.PI/2);
+// wall decorations; each group faces into the room
+function deco(x,y,z,turn){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=turn;scene.add(g);return g}
+const disc=(r,c,x,y,z,g)=>{const m=cyl(r,r,.04,c,x,y,z,g);m.rotation.x=Math.PI/2;return m};
+// dartboard with two darts
+const darts=deco(2.4,1.7,6.95,Math.PI);
+[[.46,0x111420],[.38,0xff2fd0],[.29,0xffffff],[.2,0x111420],[.12,0x00f0ff],[.05,0xff2fd0]].forEach(([r,c],n)=>disc(r,c,0,0,n*.012,darts));
+[[.08,.1],[-.15,-.05]].forEach(([x,y])=>{box(.02,.02,.2,0xc9ced8,x,y,.18,false,darts);box(.09,.09,.02,0xffc45c,x,y,.29,true,darts)});
+// electric guitar
+const guitar=deco(4.2,1.55,6.95,Math.PI);guitar.rotation.z=.25;
+function guitarBody(scale,depth,color,z,glow){
+ const h=new THREE.Shape();
+ h.moveTo(0,-.62);
+ h.bezierCurveTo(.5,-.62,.48,-.18,.27,-.08);
+ h.bezierCurveTo(.2,0,.42,.3,.27,.3);
+ h.bezierCurveTo(.14,.28,.14,.12,0,.12);
+ h.bezierCurveTo(-.14,.12,-.16,.34,-.34,.4);
+ h.bezierCurveTo(-.4,.2,-.2,0,-.27,-.08);
+ h.bezierCurveTo(-.48,-.18,-.5,-.62,0,-.62);
+ const m=add(new THREE.ExtrudeGeometry(h,{depth,bevelEnabled:false,curveSegments:20}),color,0,0,z,glow,guitar);
+ m.scale.set(scale,scale,1);return m;
+}
+guitarBody(1.08,.03,0x00f0ff,.02,true); // neon rim
+guitarBody(1,.09,0xd1202f,.035);
+guitarBody(.68,.02,0x111420,.12).position.y=-.05; // pickguard
+box(.11,.9,.05,0x8a5a32,0,.52,.13,false,guitar); // neck
+for(let i=0;i<10;i++)box(.11,.01,.01,0xc9ced8,0,.2+i*.075,.16,false,guitar); // frets
+box(.18,.27,.05,0xd1202f,0,1.08,.13,false,guitar); // headstock
+[-.12,.12].forEach(x=>[1,1.08,1.16].forEach(y=>ball(.03,0xc9ced8,x,y,.13,false,guitar)));
+[-.18,-.04].forEach(y=>box(.22,.07,.02,0xc9ced8,0,y,.16,false,guitar)); // pickups
+box(.2,.05,.03,0xffc45c,0,-.33,.16,false,guitar); // bridge
+[[.17,-.38],[.22,-.26]].forEach(([x,y])=>disc(.035,0xffc45c,x,y,.15,guitar)); // knobs
+const strings=[-.035,-.021,-.007,.007,.021,.035].map(x=>box(.005,1.36,.005,0xffffff,x,.34,.185,true,guitar));
+const guitarMeshes=guitar.children.slice();
+let strum=0;
+function playGuitar(){
+ strum=1.5;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ petAudio=petAudio||new AC();petAudio.resume();
+ const rate=petAudio.sampleRate,now=petAudio.currentTime+.02;
+ [82.41,123.47,164.81,207.65,246.94,329.63].forEach((hz,n)=>{
+  const buf=petAudio.createBuffer(1,rate*2,rate),d=buf.getChannelData(0),size=Math.round(rate/hz);
+  for(let i=0;i<d.length;i++)d[i]=i<size?Math.random()*2-1:(d[i-size]+d[i-size+1])*.498;
+  const src=petAudio.createBufferSource(),g=petAudio.createGain();
+  src.buffer=buf;g.gain.value=.084;
+  src.connect(g);g.connect(petAudio.destination);src.start(now+n*.045);
+ });
+}
+// short switch click for the lamp
+function clickSound(on){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ petAudio=petAudio||new AC();petAudio.resume();
+ const at=petAudio.currentTime+.01,o=petAudio.createOscillator(),g=petAudio.createGain();
+ o.type="square";o.frequency.value=on?1500:900;
+ g.gain.setValueAtTime(.084,at);g.gain.exponentialRampToValueAtTime(.0001,at+.045);
+ o.connect(g);g.connect(petAudio.destination);o.start(at);o.stop(at+.05);
+}
+// skateboard
+const skate=deco(-2.4,1.7,6.95,Math.PI);skate.rotation.z=-.2;
+box(.36,1,.05,0x6a2c91,0,0,.06,false,skate);[-.5,.5].forEach(y=>disc(.18,0x6a2c91,0,y,.06,skate).scale.z=.9);
+[-.12,.12].forEach(y=>box(.36,.07,.01,0x00f0ff,0,y,.092,true,skate));
+[-.42,.42].forEach(y=>[-.18,.18].forEach(x=>ball(.07,0xffc45c,x,y,.08,false,skate)));
+// shelves with collectibles
+function shelves(g){
+ [-.35,.3].forEach((y,n)=>{box(1.1,.06,.3,0x111420,0,y,.14,false,g);box(1.1,.02,.02,n?0x00f0ff:0xff2fd0,0,y-.04,.29,true,g)});
+ // trophy
+ box(.2,.08,.14,0x5a3a26,-.35,.37,.14,false,g);cyl(.03,.03,.14,0xffc45c,-.35,.48,.14,g);cyl(.13,.06,.18,0xffc45c,-.35,.63,.14,g);
+ // little robot
+ box(.18,.18,.14,0xc9ced8,.05,.43,.14,false,g);box(.22,.16,.16,0xc9ced8,.05,.61,.14,false,g);
+ [-.05,.05].forEach(x=>ball(.025,0x00f0ff,.05+x,.62,.225,true,g));cyl(.008,.008,.09,0x111420,.05,.73,.14,g);ball(.03,0xff2fd0,.05,.79,.14,true,g);
+ // cactus
+ cyl(.11,.08,.14,0xff2fd0,.38,.4,.14,g);cyl(.06,.06,.26,0x3f8a4e,.38,.58,.14,g);ball(.06,0x3f8a4e,.38,.71,.14,false,g);
+ // books and a game cube
+ [0xe4572e,0x3d8ac4,0xf2c14e,0x5fae6b].forEach((c,i)=>box(.08,.34-(i%2)*.06,.2,c,-.42+i*.1,-.15-(i%2)*.03,.14,false,g));
+ box(.24,.24,.2,0x6a2c91,.3,-.2,.14,false,g);box(.1,.1,.02,0x00f0ff,.3,-.2,.25,true,g);
+}
+shelves(deco(-4.15,1.55,6.95,Math.PI));
+shelves(deco(4.95,1.55,-3.97,0));
+// shelf, sofa, rug, plants, lamp
+box(.5,2,1.4,0x241a3d,-5.2,1,-2.9);
+[.55,1.15,1.75].forEach(y=>[0xe4572e,0x3d8ac4,0xf2c14e,0x5fae6b].forEach((c,i)=>box(.1,.36,.2,c,-4.92,y,-3.4+i*.28)));
+box(.9,.45,2.4,0x6a2c91,-5,.3,1.3);box(.25,.8,2.4,0x4f2070,-5.36,.65,1.3);
+[.2,2.4].forEach(z=>box(.9,.7,.2,0x4f2070,-5,.4,z));
+box(.6,.2,.5,0x00f0ff,-5,.65,.7);
+box(4.2,.03,2.6,0x00f0ff,.3,.02,1.1,true);box(3.96,.04,2.36,0x2a1250,.3,.02,1.1);
+// pixel text "Kyeliwapz" on the rug (each number is one row of a letter)
+[[17,18,20,24,20,18,17],[0,0,17,17,15,1,14],[0,0,14,17,31,16,14],[12,4,4,4,4,4,14],
+ [4,0,12,4,4,4,14],[0,0,17,17,21,21,10],[0,0,14,1,15,17,15],[0,0,30,17,30,16,16],[0,0,31,2,4,8,31]]
+.forEach((rows,n)=>rows.forEach((bits,r)=>{
+ for(let c=0;c<5;c++)if(bits&(16>>c))
+  box(.062,.02,.11,0xff2fd0,.3+(n*6+c-26)*.064,.05,1.1+(r-3)*.11,true);
+}));
+[[-4.9,6.4],[5,-3.3],[5,6.3]].forEach(([x,z])=>{cyl(.3,.22,.5,0x23264a,x,.25,z);ball(.42,0x3f8a4e,x,.85,z);ball(.28,0x52a562,x+.15,1.25,z)});
+const pole=cyl(.04,.04,1.8,0x333333,-4.9,.9,2.9),shade=cyl(.2,.38,.4,0xffe0a0,-4.9,1.9,2.9);
+const bulb=ball(.14,0xfff6d0,-4.9,1.68,2.9,true);bulb.castShadow=false;
+shade.castShadow=false;
+const lamp=new THREE.PointLight(0xffcf7a,1.8,7);lamp.position.set(-4.5,1.7,2.9);scene.add(lamp);
+// soft glow around the shade
+const halo=(()=>{
+ const c=document.createElement("canvas");c.width=c.height=128;
+ const k=c.getContext("2d"),g=k.createRadialGradient(64,64,6,64,64,64);
+ g.addColorStop(0,"rgba(255,220,140,.75)");g.addColorStop(1,"rgba(255,200,100,0)");
+ k.fillStyle=g;k.fillRect(0,0,128,128);
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+ m.position.set(-4.9,1.85,2.9);m.scale.set(1.8,1.8,1);scene.add(m);return m;
+})();
+const lampMeshes=[pole,shade,bulb];
+let lampOn=true;
+function setLamp(on){
+ lampOn=on;lamp.intensity=on?1.8:0;halo.visible=on;
+ shade.material.emissive.setHex(on?0xffc766:0);
+ shade.material.color.setHex(on?0xffe0a0:0x8a7a60);
+ bulb.material.emissive.setHex(on?0xfff6d0:0);
+}
+setLamp(true);
+
+// aircon on the empty part of the left wall
+const ac=new THREE.Group();ac.position.set(-5.5,2.35,4.4);scene.add(ac);
+box(.36,.55,1.7,0xffffff,.19,0,0,false,ac);
+box(.04,.1,1.5,0x333a48,.38,-.15,0,false,ac);
+box(.04,.03,1.5,0xc9ced8,.39,-.15,0,false,ac);
+box(.03,.05,.12,0x2ee6c5,.38,.12,.65,true,ac);
+// tap the aircon: a gust of wind with a whoosh
+const acMeshes=ac.children.slice();
+let gust=0;
+const wind=Array.from({length:36},(_,n)=>{
+ const m=new THREE.Mesh(new THREE.BoxGeometry(.38,.025,.025),new THREE.MeshBasicMaterial({color:n%3?0xbdf6ff:0xffffff,transparent:true,depthWrite:false}));
+ m.visible=false;scene.add(m);return m;
+});
+function blow(){
+ gust=3;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ petAudio=petAudio||new AC();petAudio.resume();
+ const len=3,at=petAudio.currentTime+.02,buf=petAudio.createBuffer(1,petAudio.sampleRate*len,petAudio.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const src=petAudio.createBufferSource(),f=petAudio.createBiquadFilter(),g=petAudio.createGain();
+ src.buffer=buf;f.type="lowpass";f.frequency.value=900;
+ g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.15,at+.4);g.gain.linearRampToValueAtTime(0,at+len);
+ src.connect(f);f.connect(g);g.connect(petAudio.destination);src.start(at);
+}
+// ping-pong table
+box(2.6,.1,1.4,0x171c45,-1.6,.8,5.5);box(.04,.2,1.45,0xff2fd0,-1.6,.95,5.5,true);box(2.6,.02,.04,0x00f0ff,-1.6,.86,5.5,true);
+[4.8,6.2].forEach(z=>box(2.6,.02,.04,0x00f0ff,-1.6,.86,z,true));
+[-2.7,-.5].forEach(x=>[5,6].forEach(z=>box(.1,.75,.1,0x333a48,x,.38,z)));
+ball(.07,0xffa53b,-1.1,.93,5.2);
+// snack table and stools
+cyl(.75,.75,.1,0x2a2d45,2.6,.75,5.5);cyl(.08,.2,.75,0x111420,2.6,.37,5.5);
+[[1.5,5.5],[3.7,5.5],[2.6,4.45]].forEach(([x,z])=>cyl(.28,.24,.45,0x6a2c91,x,.23,z));
+cyl(.3,.22,.08,0xe4572e,2.6,.85,5.5);cyl(.07,.07,.2,0xffffff,3,.9,5.35);
+// fridge, TV and arcade along the right side
+
+// ref: an open cabinet with shelves and drinks, plus a door on a hinge
+const fridge=[box(.06,1.9,.9,0x2b3050,5.37,.95,-1),
+ ...[-1.42,-.58].map(z=>box(.74,1.9,.06,0x2b3050,4.99,.95,z)),
+ ...[.05,1.86].map(y=>box(.74,.1,.78,0x2b3050,4.99,y,-1)),
+ ...[.65,1.25].map(y=>box(.68,.04,.78,0xc9ced8,5,y,-1))];
+[.19,.79,1.39].forEach((y,row)=>[-1.22,-1,-.78].forEach((z,n)=>fridge.push(cyl(.07,.07,.24,[0xe4572e,0x00f0ff,0xf2c14e,0x5fae6b][(row+n)%4],4.92,y,z))));
+fridge.push(box(.02,.06,.5,0xdff8ff,5.32,1.75,-1,true)); // inside light
+const door=new THREE.Group();door.position.set(4.6,0,-1.45);scene.add(door);
+fridge.push(box(.07,1.9,.9,0x353b63,0,.95,.45,false,door),box(.05,.6,.06,0xc9ced8,-.06,1.3,.75,false,door));
+let fridgeOpen=false;
+
+box(.6,.5,2,0x241a3d,5.1,.25,1.5);box(.12,.9,1.6,0x111420,5.15,1.05,1.5);box(.02,.76,1.45,0x3d8ac4,5.08,1.05,1.5,true);
+screen(null,1.43,.74,5.065,1.05,1.5,tvScreen);scene.children[scene.children.length-1].rotation.y=-Math.PI/2;
+const arcFirst=scene.children.length;
+box(.8,1.8,.8,0x4b2f86,5,.9,4.2);box(.04,.5,.6,0x6fe8ff,4.58,1.3,4.2,true);box(.3,.12,.7,0xff3fa4,4.5,.9,4.2);
+screen(null,.58,.48,4.555,1.3,4.2,arcadeScreen);scene.children[scene.children.length-1].rotation.y=-Math.PI/2;
+const arc=scene.children.slice(arcFirst);
+// portfolio table with a folder on it; click either one to open the portfolio
+const folderFirst=scene.children.length;
+const desk=new THREE.Group();desk.position.set(-5,0,4.3);desk.rotation.y=Math.PI/2;scene.add(desk); // same direction as the sofa
+box(1.5,.1,.9,0x2a2d45,0,.75,0,false,desk);box(1.5,.03,.04,0x00f0ff,0,.76,.46,true,desk);
+[-.63,.63].forEach(x=>[-.33,.33].forEach(z=>box(.09,.7,.09,0x555b66,x,.35,z,false,desk)));
+const folder=new THREE.Group();folder.position.set(-5,.8,4.3);folder.rotation.y=Math.PI/2;scene.add(folder);
+box(.8,.56,.05,0xe8a317,0,.29,-.08,false,folder); // back cover
+box(.3,.1,.05,0xe8a317,-.23,.61,-.08,false,folder); // tab
+box(.68,.52,.03,0xffffff,.02,.33,-.035,false,folder); // paper inside
+const cover=box(.8,.48,.05,0xffc845,0,.25,.03,false,folder);cover.rotation.x=.12;
+const folderMeshes=[];
+const pad=box(1.7,1.6,1.1,0xffffff,0,.8,0,false,desk);pad.material.visible=false;
+scene.children.slice(folderFirst).forEach(o=>o.traverse(m=>{if(m.isMesh)folderMeshes.push(m)}));
+// desks: 0 is the gaming setup
+const spots=[-3,.6,3.6];
+const pcs=[];
+spots.forEach((x,i)=>{
+ const first=scene.children.length;
+ box(i?1.9:2.4,.1,.9,i?0x2a2d45:0x1c1f2b,x,.8,-3.2);
+ [-.8,.8].forEach(o=>box(.1,.8,.8,0x555b66,x+o,.4,-3.2));
+ if(i){box(1,.6,.08,0x1b1f29,x,1.3,-3.4);box(.88,.48,.02,0x79dcff,x,1.3,-3.35,true);box(.7,.05,.25,0x333844,x,.87,-3);screen(null,.86,.46,x,1.3,-3.335,i===1?socialScreen:musicScreen)}
+ else{
+  [-.52,.52].forEach(o=>{const m=box(.95,.6,.07,0x0b0d14,x+o,1.35,-3.4);m.rotation.y=-o*.6;box(.85,.5,.02,o<0?0x8f5bff:0x2ee6c5,0,0,.05,true,m);if(o<0)screenLogo(m);else screen(m,.83,.48,0,0,.062,profileScreen)});
+  box(2.4,.05,.05,0xff3fa4,x,.77,-2.74,true);box(2.6,.06,.04,0x2ee6c5,x,2.15,-3.96,true);
+  box(.8,.06,.28,0x8f5bff,x-.1,.88,-3,true);box(.14,.06,.2,0xff3fa4,x+.55,.88,-3,true);
+  box(.3,.7,.6,0x111420,x+1.02,1.2,-3.2);[1,1.35].forEach(y=>ball(.09,0x2ee6c5,x+1.02,y,-2.89,true));
+  const l=new THREE.PointLight(0xa35bff,1,4);l.position.set(x,1.6,-2.8);scene.add(l);
+ }
+ scene.children.slice(first).forEach(o=>o.traverse(m=>{m.userData.i=i;pcs.push(m)}));
+ box(.7,.1,.6,i?0x252a36:0xd93654,x,.45,-2.15);box(.7,.7,.12,i?0x252a36:0xd93654,x,.85,-1.82);
+ cyl(.06,.06,.45,0x222222,x,.22,-2.15);
+});
+
+// speakers on the music desk; tap one to play or pause
+const speakerMeshes=[],cones=[];
+[2.88,4.32].forEach(x=>{
+ const g=new THREE.Group();g.position.set(x,.85,-3.15);scene.add(g);
+ speakerMeshes.push(box(.34,.6,.3,0x111420,0,.3,0,false,g),box(.36,.03,.32,0xff2fd0,0,.61,0,true,g));
+ [[.18,.11],[.45,.065]].forEach(([y,r])=>{
+  const ring=cyl(r,r,.03,0x00f0ff,0,y,.16,g),cone=cyl(r*.65,r*.65,.04,0x2a2d45,0,y,.17,g);
+  ring.rotation.x=cone.rotation.x=Math.PI/2;ring.material.emissive.setHex(0x00f0ff);
+  speakerMeshes.push(ring,cone);cones.push(ring,cone);
+ });
+});
+// melody notes that float up while the music plays
+const notes=Array.from({length:10},(_,n)=>{
+ const c=document.createElement("canvas");c.width=c.height=96;
+ const k=c.getContext("2d");
+ k.font="bold 76px system-ui,sans-serif";k.textAlign="center";k.textBaseline="middle";
+ k.fillStyle=k.shadowColor=["#00f0ff","#ff2fd0","#ffc45c"][n%3];k.shadowBlur=14;
+ k.fillText(n%2?"\u266a":"\u266b",48,50);
+ const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+ m.visible=false;scene.add(m);return m;
+});
+
+// characters
+const rand=()=>new THREE.Vector3(-3.4+Math.random()*7.6,0,-.6+Math.random()*4);
+const actors=people.map((p,i)=>{
+ const g=new THREE.Group();g.position.copy(rand());scene.add(g);
+ const limb=(x,y,len,c)=>{
+  const j=new THREE.Group();j.position.set(x,y,0);g.add(j);box(.17,len/2,.19,c,0,-len/4,0,false,j);
+  j.low=new THREE.Group();j.low.position.set(0,-len/2,0);j.add(j.low);
+  ball(.095,c,0,0,0,false,j.low);box(.16,len/2,.18,c,0,-len/4,0,false,j.low);return j};
+ // chibi: short body, big head
+ const legs=[-.12,.12].map(x=>limb(x,.4,.4,0x2b3550));
+ const arms=[-.28,.28].map(x=>limb(x,.82,.34,0xf0c29c));
+ cyl(.18,.26,.45,p.shirt,0,.63,0,g);
+ const hair=[0x33241c,0x8a3f22,0x1d2440][i];
+ ball(.42,0xf0c29c,0,1.26,0,false,g);ball(.44,hair,0,1.35,-.08,false,g);
+ [-.15,.15].forEach(x=>{ball(.07,0x17263a,x,1.23,.37,false,g);ball(.025,0xffffff,x+.025,1.26,.435,true,g)});
+ [-.26,.26].forEach(x=>{ball(.055,0xff8a9a,x,1.12,.31,false,g).scale.z=.4});
+ ball(.03,0x9a3b4a,0,1.1,.405,false,g);
+ if(i===0){[-.44,.44].forEach(x=>ball(.13,0xff3fa4,x,1.28,0,false,g));add(new THREE.TorusGeometry(.47,.035,8,24,Math.PI),0x111420,0,1.3,-.02,false,g)}
+ if(i===1)[-.34,.34].forEach(x=>ball(.18,hair,x,1.72,-.08,false,g));
+ if(i===2)[-.2,0,.2].forEach((x,n)=>add(new THREE.ConeGeometry(.12,.3,10),hair,x,n===1?1.84:1.76,-.05,false,g).rotation.z=-x*1.6);
+ const upper=new THREE.Group();upper.position.y=.4;
+ g.children.filter(c=>!legs.includes(c)).forEach(c=>{c.position.y-=.4;upper.add(c)});g.add(upper);
+ g.traverse(o=>o.userData.i=i);
+ return {g,upper,legs,arms,goal:rand(),wait:i,seat:new THREE.Vector3(spots[i],0,-2.15)};
+});
+// pets: a cat and a dog sitting in their spots; click one and it hops
+function makePet(fur,belly,dog,x,y,z,turn){
+ const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=turn;scene.add(g);
+ const body=box(.3,.26,.5,fur,0,.27,-.02,false,g);body.rotation.x=-.65;
+ const legs=[[-.1,.17],[.1,.17],[-.1,-.17],[.1,-.17]].map(([x,z])=>{
+  const j=new THREE.Group();j.position.set(x,.2,z);g.add(j);box(.08,.2,.08,belly,0,-.1,0,false,j);return j});
+ ball(.21,fur,0,.55,.27,false,g);ball(.09,belly,0,.5,.44,false,g);ball(.03,0x111420,0,.54,.525,false,g);
+ [-.08,.08].forEach(x=>ball(.035,0x111420,x,.61,.455,false,g));
+ [-1,1].forEach(o=>{
+  if(dog)box(.08,.22,.13,0x5a3a26,o*.21,.56,.24,false,g).rotation.z=o*.35;
+  else add(new THREE.ConeGeometry(.08,.17,4),fur,o*.12,.77,.25,false,g);
+ });
+ // sitting pose: head up, front legs straight, back legs folded, tail on the floor
+ g.children.filter(o=>o!==body&&o.position.z>.2&&o.position.y>.45).forEach(o=>{o.position.y+=.1;o.position.z-=.08});
+ legs.forEach((l,n)=>{
+  if(n<2){l.position.set(n?.1:-.1,.31,.14);l.scale.y=1.55}
+  else{l.position.set(n===3?.17:-.17,.07,-.14);l.rotation.x=-1.5}
+ });
+ const tail=new THREE.Group();tail.position.set(0,.07,-.24);g.add(tail);
+ box(.07,dog?.24:.42,.07,fur,0,dog?.12:.21,0,false,tail);tail.rotation.x=-1.45;
+ const meshes=[];g.traverse(o=>{if(o.isMesh)meshes.push(o)});
+ return {g,tail,meshes,base:y,hop:0};
+}
+// cat on the sofa, dog beside the portfolio table
+const pets=[makePet(0xf29a3f,0xfff1dc,false,-4.95,.52,1.75,1.35),makePet(0xd9b38c,0xfff1dc,true,-4.1,0,5.2,1.1)];
+// meow and arf: a speech bubble plus a sound made in the browser
+pets.forEach((p,n)=>{
+ p.word=n?"Arf arf!":"Meow!";p.timer=0;
+ p.bubble=stage.appendChild(document.createElement("div"));
+ p.bubble.className="say";p.bubble.setAttribute("role","status");p.bubble.hidden=true;
+});
+let petAudio;
+function voice(dog){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ petAudio=petAudio||new AC();petAudio.resume();
+ const now=petAudio.currentTime+.02;
+ (dog?[0,.22]:[0]).forEach(delay=>{
+  const o=petAudio.createOscillator(),f=petAudio.createBiquadFilter(),g=petAudio.createGain();
+  const at=now+delay,len=dog?.14:.7;
+  o.type="sawtooth";
+  if(dog){o.frequency.setValueAtTime(260,at);o.frequency.exponentialRampToValueAtTime(110,at+len)}
+  else{o.frequency.setValueAtTime(360,at);o.frequency.linearRampToValueAtTime(540,at+.22);o.frequency.exponentialRampToValueAtTime(300,at+len)}
+  f.type="lowpass";f.frequency.value=dog?650:1300;f.Q.value=3;
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(dog?.125:.063,at+(dog?.01:.12));
+  g.gain.exponentialRampToValueAtTime(.0001,at+len);
+  o.connect(f);f.connect(g);g.connect(petAudio.destination);o.start(at);o.stop(at+len+.05);
+ });
+}
+function speak(p){
+ p.hop=1;voice(p===pets[1]);
+ p.bubble.textContent=p.word;p.bubble.hidden=false;
+ clearTimeout(p.timer);p.timer=setTimeout(()=>p.bubble.hidden=true,1400);
+}
+const petMeshes=pets.flatMap(p=>p.meshes);
+const petOf=m=>pets.find(p=>p.meshes.includes(m));
+// cyberpunk neon strips along the top of the walls, plus pink and cyan glow
+const strips=[
+ box(.06,.08,11,0xff2fd0,-5.45,2.85,1.5,true),box(11,.08,.06,0x00f0ff,0,2.85,-3.93,true),
+ box(.06,.08,11,0x00f0ff,5.45,2.85,1.5,true),box(11,.08,.06,0xff2fd0,0,2.85,6.95,true)];
+strips.push(
+ box(11,.07,.06,0xff2fd0,0,.09,-3.96,true),box(11,.07,.06,0x00f0ff,0,.09,6.96,true),
+ box(.06,.07,11,0x00f0ff,-5.47,.09,1.5,true),box(.06,.07,11,0xff2fd0,5.47,.09,1.5,true),
+ box(.04,.04,2.4,0xff2fd0,-4.53,.09,1.3,true),
+ box(1.9,.04,.04,0x00f0ff,.6,.76,-2.74,true),box(1.9,.04,.04,0xffc45c,3.6,.76,-2.74,true));
+screen(null,2.4,.55,-5.465,2.25,1.8,(k,W,H)=>{
+ k.shadowColor="#ff2fd0";k.shadowBlur=28;fit(k,people[0].tag.toUpperCase(),W/2,H/2+4,170,W-90,"#ff9ae8");
+});scene.children[scene.children.length-1].rotation.y=Math.PI/2;
+const neon=[[0xff2fd0,-3.5,4],[0x00f0ff,3.8,1]].map(([c,x,z])=>{
+ const l=new THREE.PointLight(c,.9,8);l.position.set(x,2.2,z);scene.add(l);return l;
+});
+// wall switch: changes only the lights inside the house
+const plate=box(.06,.42,.3,0xffffff,-5.47,1.45,.3);
+const knob=box(.08,.18,.13,0xffc45c,-5.42,1.45,.3,true);
+const sw=[plate,knob];
+let lightsOn=true;
+function setLights(on){
+ lightsOn=on;
+ knob.rotation.z=on?-.3:.3;
+ scene.children.forEach(o=>{
+  if(o.isHemisphereLight)o.intensity=on?.95:.2;
+  if(o.isDirectionalLight)o.intensity=on?.65:.1;
+ });
+ neon.forEach(l=>l.intensity=on?.9:0);
+ strips.forEach(s=>s.material.emissive.setHex(on?s.material.color.getHex():0));
+}
+// steam from the coffee cup
+const puffs=Array.from({length:5},()=>{
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false}));
+ scene.add(m);return m;
+});
+setLights(true);
+const still=false; // characters always walk, even if the device has animations turned off
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+ren.domElement.onclick=e=>{
+ if(dragged)return;
+ const r=ren.domElement.getBoundingClientRect();
+ mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+ ray.setFromCamera(mouse,cam);
+ const hit=ray.intersectObjects([...sw,...pcs,...arc,...petMeshes,...folderMeshes,...speakerMeshes,...acMeshes,...lampMeshes,...guitarMeshes,...fridge],false)[0];
+ if(hit&&sw.includes(hit.object)&&hit.object.visible){setLights(!lightsOn);clickSound(lightsOn)}
+ else if(hit&&acMeshes.includes(hit.object)){if(ac.visible)blow()}
+ else if(hit&&lampMeshes.includes(hit.object)){setLamp(!lampOn);clickSound(lampOn)}
+ else if(hit&&guitarMeshes.includes(hit.object)){if(guitar.visible)playGuitar()}
+ else if(hit&&fridge.includes(hit.object)){fridgeOpen=!fridgeOpen;clickSound(fridgeOpen)}
+ else if(hit&&petOf(hit.object))speak(petOf(hit.object));
+ else if(hit&&arc.includes(hit.object))openGame();
+ else if(hit&&folderMeshes.includes(hit.object))openPortfolio();
+ else if(hit&&speakerMeshes.includes(hit.object))playing?stopMusic():startMusic();
+ else if(hit)select(hit.object.userData.i);
+};
+let zoom=1,panX=0,panY=0;
+const size=()=>{
+ const w=stage.clientWidth,h=stage.clientHeight,half=Math.max(6,8*h/w);
+ ren.setSize(w,h);
+ const mx=8*(1-1/zoom),my=half*(1-1/zoom);
+ panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));
+ cam.left=panX-8;cam.right=panX+8;cam.top=.75+half+panY;cam.bottom=.75-half+panY;
+ cam.zoom=zoom;cam.updateProjectionMatrix();
+};
+addEventListener("resize",size);size();
+// drag left or right (or use arrow keys) to rotate the house
+let angle=Math.atan2(10,14),startX=null,lastX=0,dragged=false;
+function rotateTo(a){
+ angle=a;
+ const x=Math.sin(a)*17.2,z=Math.cos(a)*17.2;
+ cam.position.set(x,12,z+1.5);cam.lookAt(0,.4,1.5);
+ // hide whichever wall is in front so you can still see inside
+ scene.children.forEach(o=>{
+  if(o.position.x<-5.37)o.visible=x>-1;
+  if(o.position.z<-3.85)o.visible=z>-1;
+  if(o.position.x>5.37)o.visible=x<1;
+  if(o.position.z>6.9)o.visible=z<1;
+ });
+}
+const el=ren.domElement;
+el.setAttribute("role","img");el.setAttribute("aria-label","A neon game room with three desks");
+let folderHover=false,hop=0;
+el.addEventListener("pointerleave",()=>folderHover=false);
+el.addEventListener("pointermove",e=>{
+ if(startX!==null){el.style.cursor="grabbing";return}
+ const r=el.getBoundingClientRect();
+ mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);
+ folderHover=ray.intersectObjects(folderMeshes,false).length>0;
+ el.style.cursor=ray.intersectObjects([...sw,...pcs,...arc,...petMeshes,...folderMeshes,...speakerMeshes,...acMeshes,...lampMeshes,...guitarMeshes,...fridge],false).some(h=>h.object.visible)?"pointer":"grab";
+});
+rotateTo(angle);
+el.style.touchAction="none";el.style.cursor="grab";
+// one finger rotates, two fingers zoom and move
+const fingers=new Map();let pinch=null;
+const two=()=>{const [a,b]=[...fingers.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+el.onpointerdown=e=>{
+ if(e.isPrimary)fingers.clear();
+ fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(fingers.size===1){startX=lastX=e.clientX;dragged=false}
+ else{startX=null;dragged=true;pinch=two()}
+};
+addEventListener("pointermove",e=>{
+ if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(fingers.size>1){
+  const n=two(),unit=16/(stage.clientWidth*zoom);
+  panX-=(n.x-pinch.x)*unit;panY+=(n.y-pinch.y)*unit;
+  zoom=Math.max(1,Math.min(2.5,zoom*n.d/(pinch.d||n.d)));
+  pinch=n;size();return;
+ }
+ if(startX===null)return;
+ if(Math.abs(e.clientX-startX)>6)dragged=true;
+ if(dragged)rotateTo(angle-(e.clientX-lastX)*.01);
+ lastX=e.clientX;
+});
+const lift=e=>{fingers.delete(e.pointerId);startX=null;if(fingers.size>1)pinch=two()};
+addEventListener("pointerup",lift);
+addEventListener("pointercancel",lift);
+addEventListener("keydown",e=>{
+ if(panel.open)return;
+ if(e.key==="ArrowLeft")rotateTo(angle-.15);
+ if(e.key==="ArrowRight")rotateTo(angle+.15);
+});
+const v=new THREE.Vector3();let last=0;
+requestAnimationFrame(function loop(t){
+ const dt=Math.min((t-last)/1000,.05);last=t;
+ actors.forEach((a,i)=>{
+  const work=i===active,p=a.g.position;
+  if(still&&work)p.copy(a.seat);
+  const to=work?a.seat:a.goal;
+  v.subVectors(to,p);v.y=0;const d=v.length();
+  let swing=0,sit=false;
+  // the first guy dances for 10s, starting 20s after the page opens, then again after each 20s break
+  const dance=i===0&&!work&&t>20000&&(t-20000)%30000<10000;
+  a.arms.forEach(l=>l.rotation.z=0);
+  a.upper.position.set(0,.4,0);a.upper.rotation.set(0,0,0);
+  a.legs.forEach((l,n)=>{l.position.set(n?.12:-.12,.4,0);l.rotation.z=0});
+  [...a.arms,...a.legs].forEach(l=>l.low.rotation.set(0,0,0));
+  if(dance){}
+  else if(!still&&d>.08&&(work||a.wait<=0)){
+   const speed=work?8:1.1;
+   p.addScaledVector(v.normalize(),Math.min(d,speed*dt));
+   a.g.rotation.y=Math.atan2(v.x,v.z);
+   swing=Math.sin(t/(work?70:170))*(work?1:.5);
+  }else if(work){sit=true;a.g.rotation.y=Math.PI;if(pending===i){pending=-1;panel.showModal()}}
+  else if((a.wait-=dt)<=-.1&&d<=.08){a.goal=rand();a.wait=1+Math.random()*2}
+  p.y=sit?.14:0;
+  a.legs.forEach((l,n)=>{
+   l.rotation.x=sit?-1.5:(n?-swing:swing);
+   l.low.rotation.x=sit?1.5:Math.max(0,n?-swing:swing)*1.1; // knees
+  });
+  a.arms.forEach((l,n)=>{
+   l.rotation.x=sit?-.5:(n?swing:-swing);
+   l.low.rotation.x=sit?-1+Math.sin(t/90+n*3)*(i?.08:.25):-Math.abs(swing)*.6; // elbows
+  });
+  // Dinorobong Tubo routine, following the seven steps
+  if(dance){
+   const s=((t-20000)%30000)/1000,beat=s*Math.PI*4; // 2 bounces a second
+   let drop=0,hip=0,roll=0,twist=0,stance=.05;
+   let armX=[0,0],armZ=[-.25,.25],elX=[-.2,-.2],elZ=[0,0];
+   const bounce=()=>(1-Math.cos(beat))*.04;
+   if(s<1){}                                        // 1 starting position
+   else if(s<2.5)drop=bounce();                     // 2 body bounce
+   else if(s<4){drop=.03;hip=Math.sin(beat/2)*.11}  // 3 hip movement
+   else if(s<5.5){roll=beat/2;drop=bounce()*.5}     // 4 body roll
+   else if(s<7){                                    // 5 relaxed hands
+    drop=bounce()*.5;
+    armX=[-.4+Math.sin(beat/2)*.3,-.4-Math.sin(beat/2)*.3];armZ=[-.45,.45];
+    elX=[-1.3-Math.sin(beat/2)*.5,-1.3+Math.sin(beat/2)*.5];
+   }else if(s<9){                                   // 6 signature groove
+    drop=bounce();hip=Math.sin(beat/2)*.11;roll=beat/2;twist=Math.sin(beat/4)*.3;
+    armX=[-.4+Math.sin(beat/2)*.3,-.4-Math.sin(beat/2)*.3];armZ=[-.7,.7];
+    elX=[-1.4-Math.sin(beat/2)*.6,-1.4+Math.sin(beat/2)*.6];
+   }else{                                           // 7 ending pose
+    stance=.09;hip=.06;armZ=[-2.1,.9];armX=[0,0];elX=[0,0];elZ=[-.7,-1.8];twist=.25;
+   }
+   p.y=0;
+   a.g.rotation.y=Math.atan2(cam.position.x-p.x,cam.position.z-p.z)+twist;
+   a.upper.position.set(hip,.4-drop,0);
+   if(roll)a.upper.rotation.set(Math.sin(roll)*.25,0,Math.cos(roll)*.18);
+   else a.upper.rotation.z=-hip*1.2;
+   const bend=Math.acos(1-drop/.4);
+   a.legs.forEach((l,n)=>{
+    const out=n?stance:-stance;
+    l.position.set((n?.12:-.12)+hip,.4-drop,0);
+    l.rotation.set(-bend,0,Math.asin((out-hip)/.4));l.low.rotation.x=bend*2;
+   });
+   a.arms.forEach((l,n)=>{l.rotation.x=armX[n];l.rotation.z=armZ[n];l.low.rotation.set(elX[n],0,elZ[n])});
+  }
+  v.set(spots[i],2.05,-3.3).project(cam);
+  tags[i].style.left=(v.x+1)*50+"%";tags[i].style.top=(1-v.y)*50+"%";
+ });
+ pets.forEach(a=>{
+  a.hop=Math.max(0,a.hop-dt*1.4);
+  a.g.position.y=a.base+Math.abs(Math.sin(a.hop*Math.PI*2))*.3;
+  a.tail.rotation.z=Math.sin(t/(a.hop?60:420))*.5;
+  v.copy(a.g.position);v.y+=1.05;v.project(cam);
+  a.bubble.style.left=(v.x+1)*50+"%";a.bubble.style.top=(1-v.y)*50+"%";
+ });
+ v.set(5,2.05,4.2).project(cam);
+ arcadeTag.style.left=(v.x+1)*50+"%";arcadeTag.style.top=(1-v.y)*50+"%";
+ notes.forEach((m,n)=>{
+  m.visible=playing;if(!playing)return;
+  const f=(t/2600+n/notes.length)%1,side=n%2?4.32:2.88;
+  m.position.set(side+Math.sin(f*7+n)*.3,1.5+f*2,-2.9+f*.5);
+  m.scale.setScalar(.35+f*.25);m.material.opacity=Math.min(1,(1-f)*2,f*6);
+ });
+ const beat=playing?1+Math.max(0,Math.sin(t*Math.PI/385))*.18:1;
+ cones.forEach(c=>c.scale.set(beat,1,beat));
+ gust=Math.max(0,gust-dt);
+ wind.forEach((m,n)=>{
+  m.visible=gust>0;if(!gust)return;
+  const f=(t/800+n/wind.length*3)%1,lane=(n%9)/8-.5;
+  m.position.set(-5+f*3.2,2.2-f*f*1.5+Math.sin(f*9+n)*.08,4.4+lane*(1.4+f*1.6));
+  m.rotation.z=-f*.75;
+  m.material.opacity=Math.min(1,(1-f)*1.8,gust*2);
+ });
+ strum=Math.max(0,strum-dt);
+ strings.forEach((w,n)=>w.position.x=-.035+n*.014+Math.sin(t/12+n*2)*.006*strum);
+ // the folder keeps hopping while hovered, and finishes its last hop
+ if(folderHover||hop%1>0){const next=hop+dt*2.2;hop=!folderHover&&Math.floor(next)>Math.floor(hop)?0:next}
+ folder.position.y=.8+Math.abs(Math.sin(hop*Math.PI))*.32;
+ puffs.forEach((m,n)=>{
+  const f=(t/2400+n/puffs.length)%1;
+  m.position.set(3+Math.sin(f*6+n)*.06,1.02+f*.7,5.35);
+  m.scale.setScalar(.6+f*1.3);m.material.opacity=.35*(1-f)*Math.min(1,f*5);
+ });
+ door.rotation.y+=((fridgeOpen?-1.9:0)-door.rotation.y)*Math.min(1,dt*7);
+ ren.render(scene,cam);requestAnimationFrame(loop);
+});
+}else{
+ stage.style.aspectRatio="auto";[...tags,arcadeTag].forEach(t=>t.style.cssText="position:static;transform:none;margin:6px");
+}
+</script>
+</body>
+</html>
